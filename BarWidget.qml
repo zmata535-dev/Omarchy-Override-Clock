@@ -32,12 +32,12 @@ BarWidget {
   property int clockBlinkPhase: 0
   readonly property color clockForeground: {
     if (root.bar && root.dimItActive) {
-      if (!root.dimItBlinkEnabled) return root.bar.urgent
+      if (!root.dimItBlinkEnabled) return root.bar.barForeground
       if (root.clockBlinkPhase === 0)
         return root.dimItScreenDimmed ? "#808080" : "#ffffff"
       return "#000000"
     }
-    return root.bar ? root.bar.urgent : Commons.Color.bar.active
+    return root.bar ? root.bar.barForeground : Commons.Color.bar.text
   }
   onDimItActiveChanged: if (!dimItActive) clockBlinkPhase = 0
   onDimItBlinkEnabledChanged: if (!dimItBlinkEnabled) clockBlinkPhase = 0
