@@ -13,6 +13,7 @@ the relationship to `omarchy.clock`.
 
 | Area | This clone |
 | --- | --- |
+| Bar color | Uses the bar's configured active/urgent indicator color instead of its regular text color. |
 | Dim-It blink | Reads `dim-it.service status` and blinks the clock while Dim It's bar-color timer or manual test is active. The active color pair is white/black normally and gray/black while the display is dimmed. |
 | Clock precision | Uses `SystemClock` at minute precision. It has no seconds formats or the upstream `WallClock` suspend/wake resync behavior. |
 | Calendar language | Calendar labels are English literals. Date strings use Qt's system locale; they do not follow Omarchy's live translation catalog. |
