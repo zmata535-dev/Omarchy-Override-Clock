@@ -14,7 +14,7 @@ the relationship to `omarchy.clock`.
 | Area | This clone |
 | --- | --- |
 | Bar color | Uses the exact `bar.barForeground` color that Omarchy's glyph buttons and status indicators use, instead of the separate urgent/active accent. |
-| Dim-It blink | Reads `dim-it.service status` and blinks the clock while Dim It's bar-color timer or manual test is active. The active color pair is white/black normally and gray/black while the display is dimmed. |
+| Dim-It blink | Receives the current blink phase from Dim-It's shared idle timer while its bar-color timer or manual test is active. The active color pair is white/black normally and gray/black while the display is dimmed. |
 | Clock precision | Uses `SystemClock` at minute precision. It has no seconds formats or the upstream `WallClock` suspend/wake resync behavior. |
 | Calendar language | Calendar labels are English literals. Date strings use Qt's system locale; they do not follow Omarchy's live translation catalog. |
 | Popup placement | Centers the calendar over the bar and suppresses center-hover reveal while the calendar is open. |
@@ -44,10 +44,11 @@ checkout with `omarchy plugin update zm.clock`.
   `BarWidget`, `WidgetButton`, `KeyboardPanel`, `PanelKeyCatcher`, theme
   singletons, plugin manifest, and shell IPC.
 - **Dim-It:** optional for the clock itself; required for clock blinking. Keep
-  the `Dim-It > Blink Clock` setting enabled. The widget polls
-  `omarchy-shell dim-it.service status` for `barTimerIdle`, `testDimActive`,
-  `isDimmed`, and `blinkClockEnabled`. If Dim-It is absent or inactive, the
-  clock uses the normal bar foreground.
+  the `Dim-It > Blink Clock` setting enabled. The widget requests current
+  status once when it loads, then receives `barTimerIdle`, `testDimActive`,
+  `isDimmed`, `blinkClockEnabled`, and `blinkPhase` through its `omarchy.clock`
+  IPC handler. Dim-It owns the only blink timer. If Dim-It is absent or
+  inactive, the clock uses the normal bar foreground.
 - **Omarchy timezone menu:** middle-click uses `omarchy-menu-timezone`.
 - **No third-party runtime packages:** the clock and calendar math use the
   Omarchy/Quickshell APIs and the bundled `Model.js`.

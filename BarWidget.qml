@@ -30,6 +30,7 @@ BarWidget {
   property bool dimItScreenDimmed: false
   property bool dimItBlinkEnabled: true
   property int clockBlinkPhase: 0
+  property double latestDimItStatusRevision: -1
   property color clockForeground: {
     if (root.bar && root.dimItActive) {
       if (!root.dimItBlinkEnabled) return root.bar.barForeground
@@ -48,9 +49,16 @@ BarWidget {
   function applyDimItStatus(raw) {
     try {
       var status = JSON.parse(String(raw || ""))
+      if (typeof status.statusRevision === "number") {
+        if (status.statusRevision < root.latestDimItStatusRevision) return
+        root.latestDimItStatusRevision = status.statusRevision
+      }
       dimItActive = status.barTimerIdle === true || status.testDimActive === true
       dimItScreenDimmed = status.isDimmed === true
       dimItBlinkEnabled = status.blinkClockEnabled !== false
+      // Dim-It supplies this phase from its idle timer; the clock has no blink timer.
+      if (typeof status.blinkPhase === "number")
+        clockBlinkPhase = Math.max(0, Math.min(1, Math.floor(status.blinkPhase)))
     } catch (e) {
       dimItActive = false
       dimItScreenDimmed = false
@@ -184,20 +192,7 @@ BarWidget {
         root.dimItActive = false
       }
     }
-  }
-
-  Timer {
-    interval: 1000
-    running: root.dimItActive && root.dimItBlinkEnabled
-    repeat: true
-    onTriggered: root.clockBlinkPhase = (root.clockBlinkPhase + 1) % 2
-  }
-
-  Timer {
-    interval: root.dimItActive ? 1000 : 2000
-    running: true
-    repeat: true
-    onTriggered: if (!dimItStatusProcess.running) dimItStatusProcess.running = true
+    Component.onCompleted: running = true
   }
 
   WidgetButton {
