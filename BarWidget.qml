@@ -30,7 +30,7 @@ BarWidget {
   property bool dimItScreenDimmed: false
   property bool dimItBlinkEnabled: true
   property int clockBlinkPhase: 0
-  readonly property color clockForeground: {
+  property color clockForeground: {
     if (root.bar && root.dimItActive) {
       if (!root.dimItBlinkEnabled) return root.bar.barForeground
       if (root.clockBlinkPhase === 0)
@@ -38,6 +38,9 @@ BarWidget {
       return "#000000"
     }
     return root.bar ? root.bar.barForeground : Commons.Color.bar.text
+  }
+  Behavior on clockForeground {
+    ColorAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic }
   }
   onDimItActiveChanged: if (!dimItActive) clockBlinkPhase = 0
   onDimItBlinkEnabledChanged: if (!dimItBlinkEnabled) clockBlinkPhase = 0
@@ -158,6 +161,7 @@ BarWidget {
   IpcHandler {
     target: "omarchy.clock"
 
+    function setDimItStatus(status: string): void { root.applyDimItStatus(status) }
     function refresh(): void { root.broadcast("refresh") }
     function cycleFormat(): void { root.cycleFormat() }
     function toggleWeekStart(): void { root.toggleWeekStart() }
