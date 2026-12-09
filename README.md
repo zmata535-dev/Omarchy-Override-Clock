@@ -9,14 +9,14 @@ contains only the clock plugin, not a fork of the full Omarchy repository.
 The manifest's `omarchy.clonedFrom` field and the `upstream` Git remote record
 the relationship to `omarchy.clock`.
 
-## What differs from the built-in clock
+## Clock-specific differences
 
 | Area | This clone |
 | --- | --- |
-| Clock and seconds | Uses `SystemClock` at minute precision while blinking is off and second precision while it is on. It has no seconds display formats; the built-in clock uses `WallClock`, supports seconds formats, and resyncs after wake. |
-| Date language | Calendar labels follow Omarchy's language. The bar's date text uses Qt's system locale, while the built-in clock formats it with Omarchy's live language locale. |
-| Popup placement | Centers the calendar over the bar and suppresses center-hover reveal while the calendar is open. |
-| Vertical bar spacing | Uses a compact `0.69` icon-slot line height for stacked clock text. |
+| Time display | Adds a compact 24-hour `HHmm` format without a separator. |
+| Color and visibility | Supports 15 blink modes, including transparent phases and randomized colors. |
+| Blink timing | Uses `SystemClock` second ticks while blinking and minute precision when blinking is off. Blink phases use whole seconds. |
+| Vertical display | Uses compact spacing for stacked clock text. |
 
 The clone retains the upstream calendar, format cycling, week-start setting,
 and lifetime/year progress features. Its `moduleName` remains `omarchy.clock`
