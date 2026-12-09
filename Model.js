@@ -22,6 +22,7 @@ var CLOCK_FORMATS = [
   "dddd HH:mm",
   "dddd h:mm AP",
   "HH:mm",
+  "HHmm",
   "h:mm AP",
   "ddd d MMM HH:mm",
   "ddd d MMM h:mm AP",
@@ -34,6 +35,7 @@ var CLOCK_FORMATS = [
 // time carries it here.
 var VERTICAL_CLOCK_FORMATS = [
   "HH\n—\nmm",
+  "HHmm",
   "h\n—\nmm\nAP",
   "dd\nMMM\n'W'ww\n''yy",
   "HH\nmm"

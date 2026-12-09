@@ -57,7 +57,8 @@ checkout with `omarchy plugin update zm.clock`.
 
 - Left-click: open or close the calendar.
 - Right-click: cycle the clock format; the chosen format is saved in
-  `shell.json`.
+  `shell.json`. Formats include a compact 24-hour `HHmm` display with no
+  separator.
 - Middle-click: open the timezone menu.
 - Click the calendar's week heading to switch the week start.
 
