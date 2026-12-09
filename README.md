@@ -14,16 +14,17 @@ the relationship to `omarchy.clock`.
 | Area | This clone |
 | --- | --- |
 | Bar color | Uses the exact `bar.barForeground` color that Omarchy's glyph buttons and status indicators use, instead of the separate urgent/active accent. |
-| Clock precision | Uses `SystemClock` at minute precision. It has no seconds formats or the upstream `WallClock` suspend/wake resync behavior. |
+| Clock precision | Uses `SystemClock` at minute precision while not blinking and second precision while blinking. The display formats do not show seconds. |
 | Calendar language | Calendar labels are English literals. Date strings use Qt's system locale; they do not follow Omarchy's live translation catalog. |
 | Popup placement | Centers the calendar over the bar and suppresses center-hover reveal while the calendar is open. |
 | Vertical bar spacing | Uses a compact `0.69` icon-slot line height for stacked clock text. |
 
 The clone retains the upstream calendar, format cycling, week-start setting,
-and lifetime/year progress features. Its `moduleName` and IPC target remain
-`omarchy.clock` to keep the built-in clock's saved settings and shell commands
-compatible. The manifest id is `zm.clock`; enable it as a replacement for the
-built-in widget rather than loading both at once.
+and lifetime/year progress features. Its `moduleName` remains `omarchy.clock`
+so it continues to use the built-in clock's saved settings. Its plugin id and
+IPC target are `zm.clock`; use that target for clone-specific commands such as
+blink control. Enable it as a replacement for the built-in widget rather than
+loading both at once.
 
 ## Install
 
@@ -62,6 +63,8 @@ default one-second phases. Mode `0` stops blinking and restores the normal bar
 color. The QML `setBlinkMode` function also accepts optional integer phase
 durations in seconds. Blinking starts on a `SystemClock` second tick; the clock
 uses minute precision when blinking is off and second precision while blinking.
+The IPC command accepts the mode only; optional durations are available to QML
+callers. Valid durations are positive whole seconds.
 
 | Mode | Color cycle |
 | --- | --- |
