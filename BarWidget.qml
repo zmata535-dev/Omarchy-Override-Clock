@@ -26,43 +26,118 @@ BarWidget {
 
   readonly property var formatRing: Model.clockFormatRing(configuredFormat, configuredAltFormat, Model.clockFormats(vertical))
 
-  property bool dimItActive: false
-  property bool dimItScreenDimmed: false
-  property bool dimItBlinkEnabled: true
-  property int clockBlinkPhase: 0
-  property double latestDimItStatusRevision: -1
+  property int blinkMode: 0
+  property int blinkPhase: 0
+  property int blinkColorDurationMs: 1000
+  property int blinkSecondDurationMs: 1000
+  property color randomBlinkColor: "#ffffff"
+  property color randomNativeBlinkColor: "#ffffff"
+  property int randomSelectedMode: 0
   property color clockForeground: {
-    if (root.bar && root.dimItActive) {
-      if (!root.dimItBlinkEnabled) return root.bar.barForeground
-      if (root.clockBlinkPhase === 0)
-        return root.dimItScreenDimmed ? "#808080" : "#ffffff"
-      return "#000000"
+    var normalForeground = root.bar ? root.bar.barForeground : Commons.Color.bar.text
+    if (blinkMode === 15) {
+      if (randomSelectedMode === 1) return blinkPhase === 1 ? "#000000" : normalForeground
+      if (randomSelectedMode === 2) return blinkPhase === 1 ? "#404040" : normalForeground
+      if (randomSelectedMode === 3) return blinkPhase === 1 ? "#000000" : "#404040"
+      if (randomSelectedMode === 4) return blinkPhase === 1 ? "#000000" : "#B0B0B0"
+      if (randomSelectedMode === 5) return blinkPhase === 1 ? "#808080" : "#404040"
+      if (randomSelectedMode === 6) return blinkPhase === 1 ? "#B0B0B0" : "#404040"
+      if (randomSelectedMode === 7) return blinkPhase === 1 ? "#808080" : "#000000"
+      if (randomSelectedMode === 8) return blinkPhase === 1 ? "#00000000" : "#808080"
+      if (randomSelectedMode === 9) return blinkPhase === 1 ? "#00000000" : normalForeground
+      if (randomSelectedMode === 10) return blinkPhase === 1 ? "#00000000" : "#000000"
+      if (randomSelectedMode === 11) return blinkPhase === 1 ? "#00000000" : "#B0B0B0"
+      if (randomSelectedMode === 12) return blinkPhase === 1 ? "#00000000" : "#404040"
+      if (randomSelectedMode === 13) return blinkPhase === 1 ? "#00000000" : randomBlinkColor
+      if (randomSelectedMode === 14) return blinkPhase === 1 ? randomNativeBlinkColor : randomBlinkColor
     }
-    return root.bar ? root.bar.barForeground : Commons.Color.bar.text
+    if (blinkMode === 1 && blinkPhase === 1) return "#000000"
+    if (blinkMode === 2 && blinkPhase === 1) return "#404040"
+    if (blinkMode === 3 && blinkPhase === 1) return "#000000"
+    if (blinkMode === 3 && blinkPhase === 2) return "#404040"
+    if (blinkMode === 4 && blinkPhase === 1) return "#000000"
+    if (blinkMode === 4 && blinkPhase === 2) return "#B0B0B0"
+    if (blinkMode === 5 && blinkPhase === 1) return "#808080"
+    if (blinkMode === 5 && blinkPhase === 2) return "#404040"
+    if (blinkMode === 6 && blinkPhase === 1) return "#B0B0B0"
+    if (blinkMode === 6 && blinkPhase === 2) return "#404040"
+    if (blinkMode === 7 && blinkPhase === 1) return "#808080"
+    if (blinkMode === 7 && blinkPhase === 2) return "#000000"
+    if (blinkMode === 8 && blinkPhase === 1) return "#00000000"
+    if (blinkMode === 8 && blinkPhase === 2) return "#808080"
+    if (blinkMode === 9 && blinkPhase === 1) return "#00000000"
+    if (blinkMode === 9 && blinkPhase === 2) return normalForeground
+    if (blinkMode === 10 && blinkPhase === 1) return "#00000000"
+    if (blinkMode === 10 && blinkPhase === 2) return "#000000"
+    if (blinkMode === 11 && blinkPhase === 1) return "#00000000"
+    if (blinkMode === 11 && blinkPhase === 2) return "#B0B0B0"
+    if (blinkMode === 12 && blinkPhase === 1) return "#00000000"
+    if (blinkMode === 12 && blinkPhase === 2) return "#404040"
+    if (blinkMode === 13 && blinkPhase === 1) return "#00000000"
+    if (blinkMode === 13 && blinkPhase === 2) return randomBlinkColor
+    if (blinkMode === 14 && blinkPhase === 1) return randomNativeBlinkColor
+    if (blinkMode === 14 && blinkPhase === 2) return randomBlinkColor
+    if (blinkMode === 15 && (blinkPhase === 1 || blinkPhase === 2)) return randomBlinkColor
+    return normalForeground
   }
   Behavior on clockForeground {
     ColorAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic }
   }
-  onDimItActiveChanged: if (!dimItActive) clockBlinkPhase = 0
-  onDimItBlinkEnabledChanged: if (!dimItBlinkEnabled) clockBlinkPhase = 0
 
-  function applyDimItStatus(raw) {
-    try {
-      var status = JSON.parse(String(raw || ""))
-      if (typeof status.statusRevision === "number") {
-        if (status.statusRevision < root.latestDimItStatusRevision) return
-        root.latestDimItStatusRevision = status.statusRevision
-      }
-      dimItActive = status.barTimerIdle === true || status.testDimActive === true
-      dimItScreenDimmed = status.isDimmed === true
-      dimItBlinkEnabled = status.blinkClockEnabled !== false
-      // Dim-It supplies this phase from its idle timer; the clock has no blink timer.
-      if (typeof status.blinkPhase === "number")
-        clockBlinkPhase = Math.max(0, Math.min(1, Math.floor(status.blinkPhase)))
-    } catch (e) {
-      dimItActive = false
-      dimItScreenDimmed = false
+  // Modes 1 and 2 alternate their color with the normal bar color. Modes 3
+  // through 12 alternate fixed colors. Modes 13 and 14 use random colors;
+  // mode 15 randomly selects one of modes 1 through 14 when activated, then
+  // keeps running that mode. Mode 0 restores the normal color. Both intervals
+  // default to one second.
+  function setBlinkMode(mode, firstDurationMs, secondDurationMs) {
+    var nextMode = Number(mode)
+    if (nextMode === 0) {
+      blinkMode = 0
+      blinkPhase = 0
+      blinkTimer.stop()
+      return true
     }
+    if (nextMode < 1 || nextMode > 15 || Math.floor(nextMode) !== nextMode) return false
+
+    var firstDuration = Number(firstDurationMs)
+    var secondDuration = Number(secondDurationMs)
+    blinkMode = nextMode
+    blinkColorDurationMs = isFinite(firstDuration) && firstDuration > 0 ? Math.max(1, Math.floor(firstDuration)) : 1000
+    blinkSecondDurationMs = isFinite(secondDuration) && secondDuration > 0 ? Math.max(1, Math.floor(secondDuration)) : 1000
+    blinkPhase = 1
+    if (nextMode === 13 || nextMode === 14) pickRandomBlinkColor()
+    if (nextMode === 14) pickRandomNativeBlinkColor()
+    if (nextMode === 15) chooseRandomPresetMode()
+    blinkTimer.interval = blinkColorDurationMs
+    blinkTimer.restart()
+    return true
+  }
+
+  function pickRandomBlinkColor() {
+    randomBlinkColor = Qt.rgba(Math.random(), Math.random(), Math.random(), 1)
+  }
+
+  function pickRandomNativeBlinkColor() {
+    var palette = [
+      root.bar ? root.bar.barForeground : Commons.Color.bar.text,
+      "#B0B0B0",
+      "#808080",
+      "#404040",
+      "#000000"
+    ]
+    randomNativeBlinkColor = palette[Math.floor(Math.random() * palette.length)]
+  }
+
+  function chooseRandomPresetMode() {
+    if (randomSelectedMode >= 1 && randomSelectedMode <= 14) {
+      var next = Math.floor(Math.random() * 13) + 1
+      if (next >= randomSelectedMode) next++
+      randomSelectedMode = next
+    } else {
+      randomSelectedMode = Math.floor(Math.random() * 14) + 1
+    }
+    if (randomSelectedMode === 13 || randomSelectedMode === 14) pickRandomBlinkColor()
+    if (randomSelectedMode === 14) pickRandomNativeBlinkColor()
   }
 
   // What the bar shows is what shell.json stores, so a cycled format is the
@@ -155,6 +230,31 @@ BarWidget {
     onDateChanged: root.displayDate = date
   }
 
+  Timer {
+    id: blinkTimer
+    repeat: true
+    onTriggered: {
+      if (root.blinkMode >= 3) {
+        root.blinkPhase = root.blinkPhase === 1 ? 2 : 1
+        if ((root.blinkMode === 13 || root.blinkMode === 14) && root.blinkPhase === 2)
+          root.pickRandomBlinkColor()
+        if (root.blinkMode === 14 && root.blinkPhase === 1)
+          root.pickRandomNativeBlinkColor()
+        if (root.blinkMode === 15 && root.blinkPhase === 1) {
+          if (root.randomSelectedMode === 13) root.pickRandomBlinkColor()
+          if (root.randomSelectedMode === 14) {
+            root.pickRandomBlinkColor()
+            root.pickRandomNativeBlinkColor()
+          }
+        }
+        interval = root.blinkPhase === 1 ? root.blinkColorDurationMs : root.blinkSecondDurationMs
+      } else {
+        root.blinkPhase = root.blinkPhase === 1 ? 0 : 1
+        interval = root.blinkPhase === 1 ? root.blinkColorDurationMs : root.blinkSecondDurationMs
+      }
+    }
+  }
+
   Loader {
     id: panelLoader
     active: true
@@ -167,32 +267,17 @@ BarWidget {
   }
 
   IpcHandler {
-    target: "omarchy.clock"
+    target: "zm.clock"
 
-    function setDimItStatus(status: string): void { root.applyDimItStatus(status) }
     function refresh(): void { root.broadcast("refresh") }
     function cycleFormat(): void { root.cycleFormat() }
+    function setBlinkMode(mode: int): void { root.setBlinkMode(mode) }
     function toggleWeekStart(): void { root.toggleWeekStart() }
     function open(): void { root.open() }
     function close(): void { root.close() }
     function show(): void { root.open() }
     function hide(): void { root.close() }
     function toggle(): void { root.togglePanel() }
-  }
-
-  Process {
-    id: dimItStatusProcess
-    command: ["omarchy-shell", "dim-it.service", "status"]
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: root.applyDimItStatus(String(text || ""))
-    }
-    onExited: function(exitCode) {
-      if (exitCode !== 0) {
-        root.dimItActive = false
-      }
-    }
-    Component.onCompleted: running = true
   }
 
   WidgetButton {

@@ -14,7 +14,6 @@ the relationship to `omarchy.clock`.
 | Area | This clone |
 | --- | --- |
 | Bar color | Uses the exact `bar.barForeground` color that Omarchy's glyph buttons and status indicators use, instead of the separate urgent/active accent. |
-| Dim-It blink | Receives the current blink phase from Dim-It's shared idle timer while its bar-color timer or manual test is active. The active color pair is white/black normally and gray/black while the display is dimmed. |
 | Clock precision | Uses `SystemClock` at minute precision. It has no seconds formats or the upstream `WallClock` suspend/wake resync behavior. |
 | Calendar language | Calendar labels are English literals. Date strings use Qt's system locale; they do not follow Omarchy's live translation catalog. |
 | Popup placement | Centers the calendar over the bar and suppresses center-hover reveal while the calendar is open. |
@@ -43,12 +42,6 @@ checkout with `omarchy plugin update zm.clock`.
 - **Omarchy shell / Quickshell:** required. The widget uses Omarchy's
   `BarWidget`, `WidgetButton`, `KeyboardPanel`, `PanelKeyCatcher`, theme
   singletons, plugin manifest, and shell IPC.
-- **Dim-It:** optional for the clock itself; required for clock blinking. Keep
-  the `Dim-It > Blink Clock` setting enabled. The widget requests current
-  status once when it loads, then receives `barTimerIdle`, `testDimActive`,
-  `isDimmed`, `blinkClockEnabled`, and `blinkPhase` through its `omarchy.clock`
-  IPC handler. Dim-It owns the only blink timer. If Dim-It is absent or
-  inactive, the clock uses the normal bar foreground.
 - **Omarchy timezone menu:** middle-click uses `omarchy-menu-timezone`.
 - **No third-party runtime packages:** the clock and calendar math use the
   Omarchy/Quickshell APIs and the bundled `Model.js`.
@@ -61,6 +54,33 @@ checkout with `omarchy plugin update zm.clock`.
   separator.
 - Middle-click: open the timezone menu.
 - Click the calendar's week heading to switch the week start.
+
+## Blink modes
+
+Call `omarchy-shell zm.clock setBlinkMode <mode>` to start a mode with its
+default one-second phases. Mode `0` stops blinking and restores the normal bar
+color. The QML `setBlinkMode` function also accepts optional phase durations in
+milliseconds.
+
+| Mode | Color cycle |
+| --- | --- |
+| 1 | Black, then the normal bar color |
+| 2 | Dark gray (`#404040`), then the normal bar color |
+| 3 | Black (`#000000`), then dark gray (`#404040`) |
+| 4 | Black (`#000000`), then light gray (`#B0B0B0`) |
+| 5 | Gray (`#808080`), then dark gray (`#404040`) |
+| 6 | Light gray (`#B0B0B0`), then dark gray (`#404040`) |
+| 7 | Gray (`#808080`), then black (`#000000`) |
+| 8 | Transparent, then gray (`#808080`) |
+| 9 | Transparent, then the normal bar color |
+| 10 | Transparent, then black (`#000000`) |
+| 11 | Transparent, then light gray (`#B0B0B0`) |
+| 12 | Transparent, then dark gray (`#404040`) |
+| 13 | Transparent, then a newly randomized color each cycle |
+| 14 | Random native color (normal, light gray, gray, dark gray, or black), then a newly randomized color |
+| 15 | Selects a random mode from 1–14 when activated, then keeps running that mode |
+
+Each phase lasts one second by default.
 
 ## License and attribution
 
