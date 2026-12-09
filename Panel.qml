@@ -13,7 +13,7 @@ import "Model.js" as Model
 // day, and the only thing that moves is which month is on screen —
 // chevrons, the scroll wheel, and the arrow keys all step it.
 //
-// zmclock.qml owns the bar label and hands this panel the button to
+// BarWidget.qml owns the bar label and hands this panel the button to
 // anchor against.
 Panel {
   id: root
@@ -23,7 +23,7 @@ Panel {
 
   property var anchorItem: null
 
-  // The bar tracks the widget mounted in its slot — zmclock.qml — not this
+  // The bar tracks the widget mounted in its slot — BarWidget.qml — not this
   // nested panel. Everything the bar identifies a panel by has to be that
   // widget: the popout coordinator (and with it the open-panel dot under the
   // pill) compares against `slot.activeItem`, and switchPanelFrom looks the

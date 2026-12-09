@@ -9,7 +9,7 @@
     "bar-widget"
   ],
   "entryPoints": {
-    "barWidget": "zmclock.qml"
+    "barWidget": "BarWidget.qml"
   },
   "barWidget": {
     "displayName": "My Clock",
