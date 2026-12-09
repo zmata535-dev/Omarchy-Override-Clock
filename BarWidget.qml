@@ -295,6 +295,9 @@ BarWidget {
     function refresh(): void { root.broadcast("refresh") }
     function cycleFormat(): void { root.cycleFormat() }
     function setBlinkMode(mode: int): void { root.setBlinkMode(mode) }
+    function setBlinkModeWithDuration(mode: int, phaseDurationSeconds: int): void {
+      root.setBlinkMode(mode, phaseDurationSeconds, phaseDurationSeconds)
+    }
     function toggleWeekStart(): void { root.toggleWeekStart() }
     function open(): void { root.open() }
     function close(): void { root.close() }
