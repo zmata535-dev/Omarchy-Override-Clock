@@ -13,9 +13,8 @@ the relationship to `omarchy.clock`.
 
 | Area | This clone |
 | --- | --- |
-| Bar color | Uses the exact `bar.barForeground` color that Omarchy's glyph buttons and status indicators use, instead of the separate urgent/active accent. |
-| Clock precision | Uses `SystemClock` at minute precision while not blinking and second precision while blinking. The display formats do not show seconds. |
-| Calendar language | Calendar labels are English literals. Date strings use Qt's system locale; they do not follow Omarchy's live translation catalog. |
+| Clock and seconds | Uses `SystemClock` at minute precision while blinking is off and second precision while it is on. It has no seconds display formats; the built-in clock uses `WallClock`, supports seconds formats, and resyncs after wake. |
+| Date language | Calendar labels follow Omarchy's language. The bar's date text uses Qt's system locale, while the built-in clock formats it with Omarchy's live language locale. |
 | Popup placement | Centers the calendar over the bar and suppresses center-hover reveal while the calendar is open. |
 | Vertical bar spacing | Uses a compact `0.69` icon-slot line height for stacked clock text. |
 
