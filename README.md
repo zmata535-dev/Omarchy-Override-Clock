@@ -59,8 +59,9 @@ checkout with `omarchy plugin update zm.clock`.
 
 Call `omarchy-shell zm.clock setBlinkMode <mode>` to start a mode with its
 default one-second phases. Mode `0` stops blinking and restores the normal bar
-color. The QML `setBlinkMode` function also accepts optional phase durations in
-milliseconds.
+color. The QML `setBlinkMode` function also accepts optional integer phase
+durations in seconds. Blinking starts on a `SystemClock` second tick; the clock
+uses minute precision when blinking is off and second precision while blinking.
 
 | Mode | Color cycle |
 | --- | --- |

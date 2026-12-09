@@ -28,8 +28,11 @@ BarWidget {
 
   property int blinkMode: 0
   property int blinkPhase: 0
-  property int blinkColorDurationMs: 1000
-  property int blinkSecondDurationMs: 1000
+  property int blinkElapsedSeconds: 0
+  property int blinkFirstDurationSeconds: 1
+  property int blinkSecondDurationSeconds: 1
+  property bool blinkWaitingForSecond: false
+  property int blinkLastSystemSecond: 0
   property color randomBlinkColor: "#ffffff"
   property color randomNativeBlinkColor: "#ffffff"
   property int randomSelectedMode: 0
@@ -81,36 +84,81 @@ BarWidget {
     return normalForeground
   }
   Behavior on clockForeground {
-    ColorAnimation { duration: Style.duration(220); easing.type: Easing.OutCubic }
+    ColorAnimation {
+      duration: root.blinkMode === 0 ? Style.duration(220) : 0
+      easing.type: Easing.OutCubic
+    }
   }
 
   // Modes 1 and 2 alternate their color with the normal bar color. Modes 3
   // through 12 alternate fixed colors. Modes 13 and 14 use random colors;
   // mode 15 randomly selects one of modes 1 through 14 when activated, then
-  // keeps running that mode. Mode 0 restores the normal color. Both intervals
-  // default to one second.
-  function setBlinkMode(mode, firstDurationMs, secondDurationMs) {
+  // keeps running that mode. Mode 0 restores the normal color. Durations are
+  // whole seconds, default to one second, and start on a SystemClock tick.
+  function setBlinkMode(mode, firstDurationSeconds, secondDurationSeconds) {
     var nextMode = Number(mode)
     if (nextMode === 0) {
       blinkMode = 0
       blinkPhase = 0
-      blinkTimer.stop()
+      blinkElapsedSeconds = 0
+      blinkWaitingForSecond = false
       return true
     }
     if (nextMode < 1 || nextMode > 15 || Math.floor(nextMode) !== nextMode) return false
 
-    var firstDuration = Number(firstDurationMs)
-    var secondDuration = Number(secondDurationMs)
+    var firstDuration = firstDurationSeconds === undefined ? 1 : Number(firstDurationSeconds)
+    var secondDuration = secondDurationSeconds === undefined ? 1 : Number(secondDurationSeconds)
+    var maxDuration = 2147483647
+    if (!isFinite(firstDuration) || firstDuration < 1 || Math.floor(firstDuration) !== firstDuration || firstDuration > maxDuration) return false
+    if (!isFinite(secondDuration) || secondDuration < 1 || Math.floor(secondDuration) !== secondDuration || secondDuration > maxDuration) return false
+
     blinkMode = nextMode
-    blinkColorDurationMs = isFinite(firstDuration) && firstDuration > 0 ? Math.max(1, Math.floor(firstDuration)) : 1000
-    blinkSecondDurationMs = isFinite(secondDuration) && secondDuration > 0 ? Math.max(1, Math.floor(secondDuration)) : 1000
-    blinkPhase = 1
+    blinkFirstDurationSeconds = firstDuration
+    blinkSecondDurationSeconds = secondDuration
+    blinkPhase = 0
+    blinkElapsedSeconds = 0
+    blinkWaitingForSecond = true
+    blinkLastSystemSecond = new Date().getSeconds()
     if (nextMode === 13 || nextMode === 14) pickRandomBlinkColor()
     if (nextMode === 14) pickRandomNativeBlinkColor()
     if (nextMode === 15) chooseRandomPresetMode()
-    blinkTimer.interval = blinkColorDurationMs
-    blinkTimer.restart()
     return true
+  }
+
+  function onSystemClockChanged(date) {
+    displayDate = date
+    if (blinkMode === 0) return
+
+    var currentSecond = date.getSeconds()
+    if (currentSecond === blinkLastSystemSecond) return
+    blinkLastSystemSecond = currentSecond
+
+    if (blinkWaitingForSecond) {
+      blinkWaitingForSecond = false
+      blinkPhase = 1
+      blinkElapsedSeconds = 0
+      return
+    }
+
+    blinkElapsedSeconds++
+    var phaseDuration = blinkPhase === 1 ? blinkFirstDurationSeconds : blinkSecondDurationSeconds
+    if (blinkElapsedSeconds < phaseDuration) return
+
+    blinkElapsedSeconds = 0
+    if (blinkMode <= 2) blinkPhase = blinkPhase === 1 ? 0 : 1
+    else blinkPhase = blinkPhase === 1 ? 2 : 1
+
+    if ((blinkMode === 13 || blinkMode === 14) && blinkPhase === 2)
+      pickRandomBlinkColor()
+    if (blinkMode === 14 && blinkPhase === 1)
+      pickRandomNativeBlinkColor()
+    if (blinkMode === 15 && blinkPhase === 1) {
+      if (randomSelectedMode === 13) pickRandomBlinkColor()
+      if (randomSelectedMode === 14) {
+        pickRandomBlinkColor()
+        pickRandomNativeBlinkColor()
+      }
+    }
   }
 
   function pickRandomBlinkColor() {
@@ -226,33 +274,8 @@ BarWidget {
 
   SystemClock {
     id: clock
-    precision: SystemClock.Minutes
-    onDateChanged: root.displayDate = date
-  }
-
-  Timer {
-    id: blinkTimer
-    repeat: true
-    onTriggered: {
-      if (root.blinkMode >= 3) {
-        root.blinkPhase = root.blinkPhase === 1 ? 2 : 1
-        if ((root.blinkMode === 13 || root.blinkMode === 14) && root.blinkPhase === 2)
-          root.pickRandomBlinkColor()
-        if (root.blinkMode === 14 && root.blinkPhase === 1)
-          root.pickRandomNativeBlinkColor()
-        if (root.blinkMode === 15 && root.blinkPhase === 1) {
-          if (root.randomSelectedMode === 13) root.pickRandomBlinkColor()
-          if (root.randomSelectedMode === 14) {
-            root.pickRandomBlinkColor()
-            root.pickRandomNativeBlinkColor()
-          }
-        }
-        interval = root.blinkPhase === 1 ? root.blinkColorDurationMs : root.blinkSecondDurationMs
-      } else {
-        root.blinkPhase = root.blinkPhase === 1 ? 0 : 1
-        interval = root.blinkPhase === 1 ? root.blinkColorDurationMs : root.blinkSecondDurationMs
-      }
-    }
+    precision: root.blinkMode === 0 ? SystemClock.Minutes : SystemClock.Seconds
+    onDateChanged: root.onSystemClockChanged(date)
   }
 
   Loader {
